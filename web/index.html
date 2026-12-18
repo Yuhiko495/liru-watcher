@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>砺儒云学习助手 · LiRu Watcher</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- 启动态 -->
+    <div id="splash" class="splash" role="status" aria-live="polite">
+      <div class="splash-glow" aria-hidden="true"></div>
+      <div class="splash-content">
+        <div class="splash-logo" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M7.5 11.5c4.2-.2 7.8 1 12.5 4.1 4.7-3.1 8.3-4.3 12.5-4.1v16.4c-4.2-.2-7.8 1-12.5 4.1-4.7-3.1-8.3-4.3-12.5-4.1V11.5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+            <path d="M20 15.6v16.4" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M16.2 20.2l6.3 3.7-6.3 3.7v-7.4Z" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="splash-name">砺儒云学习助手</div>
+        <div class="splash-en">LIRU WATCHER&nbsp;&nbsp;·&nbsp;&nbsp;2.0.0</div>
+        <div class="splash-loading">
+          <span class="spinner spinner-teal" aria-hidden="true"></span>
+          <span id="splashText">正在准备学习环境…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 固定侧栏 -->
+    <aside id="sidebar" class="sidebar" aria-label="主导航">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 40 40" fill="none">
+              <path d="M7.5 11.5c4.2-.2 7.8 1 12.5 4.1 4.7-3.1 8.3-4.3 12.5-4.1v16.4c-4.2-.2-7.8 1-12.5 4.1-4.7-3.1-8.3-4.3-12.5-4.1V11.5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M20 15.6v16.4" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>
+              <path d="M16.2 20.2l6.3 3.7-6.3 3.7v-7.4Z" fill="#fff"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title">砺儒云</div>
+            <div class="brand-sub">学习助手</div>
+          </div>
+          <span class="version-pill" id="versionPill">v2.0.0</span>
+        </div>
+        <p class="brand-tagline">让学习在后台稳步发生</p>
+      </div>
+
+      <div class="nav-label">工作台</div>
+      <nav class="nav-list" aria-label="页面切换">
+        <button class="nav-item is-active" type="button" data-view="dashboard" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>
+          </svg>
+          <span>学习面板</span>
+        </button>
+        <button class="nav-item" type="button" data-view="detail">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M10 9.3l5.2 2.7-5.2 2.7V9.3Z" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>视频明细</span>
+          <span class="nav-badge" id="navVideoCount" hidden>0</span>
+        </button>
+        <button class="nav-item" type="button" data-view="logs">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 6.5h14M5 11.5h14M5 16.5h9"/><circle cx="18.5" cy="16.5" r="1.2" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>运行日志</span>
+          <span class="nav-live-dot" id="navLogDot" hidden></span>
+        </button>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="account-card">
+        <div class="account-status">
+          <span class="online-dot" aria-hidden="true"></span>
+          <span>已连接砺儒云</span>
+          <button class="logout-btn" id="clearSessionBtn" type="button" title="清除本机登录会话">清除登录</button>
+        </div>
+        <div class="account-row">
+          <div class="user-avatar" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="8.3" r="3.4"/><path d="M5.2 19.2c.8-3.2 3.4-5 6.8-5s6 1.8 6.8 5"/>
+            </svg>
+          </div>
+          <div class="account-id">
+            <span>当前账户</span>
+            <strong id="userId">用户 ID —</strong>
+          </div>
+        </div>
+      </div>
+
+      <button class="github-link" id="githubLink" type="button" title="在浏览器中打开项目主页">
+        <svg class="github-mark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.1.68-.22.68-.49 0-.24-.01-.88-.01-1.73-2.78.62-3.37-1.23-3.37-1.23-.45-1.18-1.11-1.5-1.11-1.5-.91-.63.07-.62.07-.62 1 .07 1.53 1.05 1.53 1.05.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.27 2.75 1.05a9.38 9.38 0 0 1 5 0c1.91-1.32 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.48-.01 2.82 0 .27.18.6.69.49A10.03 10.03 0 0 0 22 12.25C22 6.58 17.52 2 12 2Z"/>
+        </svg>
+        <span class="github-name">GitHub</span>
+        <span class="github-sep" aria-hidden="true"></span>
+        <span class="github-desc">项目主页</span>
+        <svg class="external-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M8 16L16 8M9 8h7v7"/>
+        </svg>
+      </button>
+    </aside>
+
+    <!-- 主区域 -->
+    <div id="workspace" class="workspace">
+      <header class="topbar">
+        <div class="topbar-titles">
+          <h1 id="pageTitle">学习面板</h1>
+          <p id="pageSubtitle">今日学习概览 · 每一分钟都算数</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="topbar-sync" aria-hidden="true">
+            <span class="sync-pulse"></span>
+            <span>实时同步</span>
+          </div>
+          <button id="refreshBtn" class="refresh-btn" type="button">
+            <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v5h-5"/>
+            </svg>
+            <span id="refreshLabel">刷新课程</span>
+          </button>
+        </div>
+      </header>
+
+      <div id="scanStrip" class="scan-strip" role="status" aria-live="polite" hidden>
+        <div class="scan-strip-inner">
+          <span class="scan-spinner" aria-hidden="true"></span>
+          <span id="scanMessage" class="scan-message">正在扫描课程…</span>
+          <span id="scanPercent" class="scan-percent" hidden>0%</span>
+        </div>
+        <div class="scan-bar"><div id="scanBarFill" class="scan-bar-fill"></div></div>
+      </div>
+
+      <main id="mainScroll" class="main-scroll" tabindex="-1">
+        <!-- 学习面板 -->
+        <section id="viewDashboard" class="view" data-view-panel="dashboard" aria-label="学习面板">
+          <div class="dashboard-grid">
+            <div class="dashboard-left">
+              <div class="hero-card" id="heroCard">
+                <div class="hero-decor" aria-hidden="true">
+                  <span class="hero-ring hero-ring-1"></span>
+                  <span class="hero-ring hero-ring-2"></span>
+                  <span class="hero-ring hero-ring-3"></span>
+                  <span class="hero-dot hero-dot-1"></span>
+                  <span class="hero-dot hero-dot-2"></span>
+                  <span class="hero-dot hero-dot-3"></span>
+                  <span class="hero-dot-warm"></span>
+                  <svg class="hero-spark" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2.8c.7 5.3 3.6 8.2 8.9 8.9-5.3.7-8.2 3.6-8.9 8.9-.7-5.3-3.6-8.2-8.9-8.9 5.3-.7 8.2-3.6 8.9-8.9Z" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="hero-main">
+                  <div class="hero-copy">
+                    <div class="hero-kicker"><span class="hero-kicker-dot"></span>课程视频总进度</div>
+                    <div class="hero-percent-row">
+                      <span id="heroPercent" class="hero-percent">0</span><span class="hero-unit">%</span>
+                    </div>
+                    <p class="hero-desc" id="heroDesc">已完成 0 / 0 个视频 · 0 门课程含视频</p>
+                  </div>
+                  <div class="hero-ring" aria-hidden="true">
+                    <svg viewBox="0 0 100 100">
+                      <defs>
+                        <linearGradient id="heroRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                          <stop offset="0%" stop-color="#7df3e1"/>
+                          <stop offset="55%" stop-color="#bae6fd"/>
+                          <stop offset="100%" stop-color="#ffffff"/>
+                        </linearGradient>
+                      </defs>
+                      <circle class="hero-ring-track" cx="50" cy="50" r="40"/>
+                      <circle id="heroRingFill" class="hero-ring-fill" cx="50" cy="50" r="40" transform="rotate(-90 50 50)"/>
+                    </svg>
+                    <div class="hero-ring-center">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 9.2l9-4 9 4-9 4-9-4Z"/><path d="M7 11.5V15c2.8 2.1 7.2 2.1 10 0v-3.5"/><path d="M21 9.2v4.6"/>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="hero-metrics">
+                  <div class="hero-metric">
+                    <span class="metric-label">全部课程</span>
+                    <div class="metric-value"><strong id="metricAllCourses">0</strong><small>门</small></div>
+                  </div>
+                  <div class="hero-metric">
+                    <span class="metric-label">含视频课程</span>
+                    <div class="metric-value"><strong id="metricVideoCourses">0</strong><small>门</small></div>
+                  </div>
+                  <div class="hero-metric">
+                    <span class="metric-label">待完成视频</span>
+                    <div class="metric-value"><strong id="metricPendingVideos">0</strong><small>个</small></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="section-head">
+                <div class="section-heading">
+                  <h2>我的课程</h2>
+                  <p id="courseCaption">勾选课程，在右侧开启后台学习</p>
+                </div>
+                <div class="filter-group" id="courseFilters" role="group" aria-label="课程筛选">
+                  <button class="filter-pill is-active" type="button" data-course-filter="all" aria-pressed="true">全部 <span class="filter-count" id="courseAllCount">0</span></button>
+                  <button class="filter-pill" type="button" data-course-filter="videos" aria-pressed="false">含视频 <span class="filter-count" id="courseVideoCount">0</span></button>
+                </div>
+              </div>
+
+              <div id="courseList" class="course-list"></div>
+            </div>
+
+            <aside class="monitor-column" aria-label="实时学习监控">
+              <section id="monitorCard" class="monitor-card" data-status="idle" aria-label="实时学习监控">
+                <header class="monitor-head">
+                  <div class="radar-icon" aria-hidden="true">
+                    <svg viewBox="0 0 48 48" fill="none">
+                      <circle cx="24" cy="24" r="20" stroke="rgba(255,255,255,.16)" stroke-width="1.4"/>
+                      <circle cx="24" cy="24" r="13" stroke="rgba(255,255,255,.2)" stroke-width="1.2"/>
+                      <circle cx="24" cy="24" r="6" stroke="rgba(255,255,255,.26)" stroke-width="1.2"/>
+                      <path d="M24 24L24 4" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+                      <path d="M24 24L44 24" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+                      <g id="radarSweep">
+                        <path d="M24 24L39 11.3A20 20 0 0 0 24 4Z" fill="url(#radarSweepFill)"/>
+                        <path d="M24 24L39 11.3" stroke="#7ef4e6" stroke-width="1.8" stroke-linecap="round"/>
+                      </g>
+                      <circle cx="24" cy="24" r="3.2" fill="#6ef2df"/>
+                      <defs>
+                        <linearGradient id="radarSweepFill" x1="24" y1="24" x2="39" y2="11" gradientUnits="userSpaceOnUse">
+                          <stop stop-color="#5eead4" stop-opacity=".42"/><stop offset="1" stop-color="#5eead4" stop-opacity="0"/>
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                  <div class="monitor-heading">
+                    <h2>实时学习监控</h2>
+                    <p id="monitorSub">静候开始 · 实时同步已就绪</p>
+                  </div>
+                  <span id="monitorPill" class="status-pill tone-idle"><i></i><span id="monitorPillText">待命中</span></span>
+                </header>
+                <div id="monitorBody" class="monitor-body"></div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <!-- 视频明细 -->
+        <section id="viewDetail" class="view" data-view-panel="detail" aria-label="视频明细" hidden>
+          <div class="detail-topbar">
+            <button id="backToDashboard" class="back-btn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>
+              <span>返回学习面板</span>
+            </button>
+            <div id="detailChips" class="course-chips" role="group" aria-label="切换含视频课程"></div>
+          </div>
+
+          <div id="detailEmpty" class="card detail-empty" hidden>
+            <div class="empty-illustration" aria-hidden="true">
+              <svg viewBox="0 0 160 120" fill="none">
+                <rect x="24" y="26" width="112" height="74" rx="14" fill="#e8f4f8"/>
+                <rect x="34" y="18" width="98" height="68" rx="12" fill="#fff" stroke="#c9dfeb" stroke-width="1.5"/>
+                <rect x="44" y="30" width="48" height="7" rx="3.5" fill="#bfe1ea"/>
+                <rect x="44" y="44" width="70" height="5" rx="2.5" fill="#e4eff5"/>
+                <rect x="44" y="55" width="56" height="5" rx="2.5" fill="#e4eff5"/>
+                <circle cx="116" cy="84" r="27" fill="url(#emptyGrad)" stroke="#fff" stroke-width="4"/>
+                <path d="M110 75.5l11 8.5-11 8.5v-17Z" fill="#fff"/>
+                <circle cx="34" cy="26" r="5" fill="#f6b26b"/>
+                <path d="M131 27l2.2 4.5 5 .7-3.6 3.5.8 5-4.4-2.4-4.4 2.4.8-5-3.6-3.5 5-.7L131 27Z" fill="#f8d28c"/>
+                <defs><linearGradient id="emptyGrad" x1="90" y1="62" x2="142" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#11a9a5"/><stop offset="1" stop-color="#3171e8"/></linearGradient></defs>
+              </svg>
+            </div>
+            <h2>还没有可查看的视频</h2>
+            <p>当前账户下暂未发现含视频的课程。刷新课程后再来看看。</p>
+            <button id="detailRefreshBtn" class="btn btn-soft btn-sm" type="button">刷新课程</button>
+          </div>
+
+          <div id="detailInner" hidden>
+            <div class="card detail-summary">
+              <div class="detail-summary-main">
+                <div class="detail-cover tone-0" id="detailCover" aria-hidden="true"><span id="detailCoverChar">课</span></div>
+                <div class="detail-summary-copy">
+                  <div class="detail-meta-row">
+                    <span class="category-pill" id="detailCategory">课程</span>
+                    <span class="meta-dot" aria-hidden="true"></span>
+                    <span id="detailMetaText">共 0 个小节</span>
+                  </div>
+                  <h2 id="detailTitle">课程名称</h2>
+                  <div class="detail-progress-line">
+                    <span id="detailCompletedText">已完成 0 / 0 个视频</span>
+                    <span class="line-sep" aria-hidden="true"></span>
+                    <span id="detailDurationText">总时长 0 分钟</span>
+                  </div>
+                  <div class="detail-progress-track"><span id="detailProgressFill" class="detail-progress-fill"></span></div>
+                </div>
+                <div class="detail-summary-side">
+                  <span class="detail-percent-label">按观看时长</span>
+                  <div class="detail-percent-value"><strong id="detailPercent">0</strong><span>%</span></div>
+                  <span class="detail-percent-note">进度实时更新</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="detail-toolbar">
+              <div class="search-box">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="M16 16l4.3 4.3"/></svg>
+                <input id="videoSearch" type="search" placeholder="搜索视频标题…" autocomplete="off" spellcheck="false" aria-label="搜索视频标题">
+                <button id="searchClear" class="search-clear" type="button" aria-label="清空搜索" hidden>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+                </button>
+              </div>
+              <div class="video-tabs" id="videoTabs" role="group" aria-label="视频状态筛选">
+                <button class="video-tab is-active" type="button" data-video-filter="all" aria-pressed="true">全部 <span data-count="all">0</span></button>
+                <button class="video-tab" type="button" data-video-filter="active" aria-pressed="false">进行中 <span data-count="active">0</span></button>
+                <button class="video-tab" type="button" data-video-filter="pending" aria-pressed="false">待完成 <span data-count="pending">0</span></button>
+                <button class="video-tab" type="button" data-video-filter="completed" aria-pressed="false">已完成 <span data-count="completed">0</span></button>
+              </div>
+            </div>
+
+            <div class="card video-panel">
+              <div class="video-table-head" id="videoTableHead" role="row">
+                <span role="columnheader">序号</span>
+                <span role="columnheader">视频标题</span>
+                <span role="columnheader">时长</span>
+                <span role="columnheader">已观看</span>
+                <span role="columnheader">观看进度</span>
+                <span role="columnheader">状态</span>
+              </div>
+              <div id="videoList" class="video-list" role="rowgroup"></div>
+              <div id="videoEmpty" class="video-list-empty" hidden>
+                <div class="empty-mini" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="21" cy="21" r="12"/><path d="M30 30l8 8"/><path d="M17 21h8"/>
+                  </svg>
+                </div>
+                <h3 id="videoEmptyTitle">没有找到匹配的视频</h3>
+                <p id="videoEmptyText">换个关键词试试，或清空当前搜索条件。</p>
+                <button id="videoEmptyReset" class="btn btn-soft btn-sm" type="button" hidden>清空搜索条件</button>
+              </div>
+              <div class="video-panel-footer">
+                <span id="videoFooterText">共显示 0 个视频</span>
+                <span class="footer-sync"><i aria-hidden="true"></i>进度实时更新</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 运行日志 -->
+        <section id="viewLogs" class="view" data-view-panel="logs" aria-label="运行日志" hidden>
+          <div class="view-heading-row">
+            <div>
+              <h2>后台运行记录</h2>
+              <p>完整记录任务推进、校验与异常，每一次运行都有迹可循。</p>
+            </div>
+            <span class="live-pill"><i aria-hidden="true"></i>实时同步</span>
+          </div>
+
+          <div class="log-panel">
+            <div class="log-toolbar">
+              <div class="log-title">
+                <div class="log-title-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 7l4.5 5-4.5 5M12.5 17h6"/></svg>
+                </div>
+                <div><strong>运行日志</strong><span>liru-watcher · 后台记录</span></div>
+              </div>
+              <div class="log-filters" id="logFilters" role="group" aria-label="日志级别筛选">
+                <button class="log-filter is-active" type="button" data-log-level="all" aria-pressed="true">全部 <span data-log-count="all">0</span></button>
+                <button class="log-filter" type="button" data-log-level="info" aria-pressed="false">信息 <span data-log-count="info">0</span></button>
+                <button class="log-filter" type="button" data-log-level="success" aria-pressed="false">成功 <span data-log-count="success">0</span></button>
+                <button class="log-filter" type="button" data-log-level="warn" aria-pressed="false">警告 <span data-log-count="warn">0</span></button>
+                <button class="log-filter" type="button" data-log-level="error" aria-pressed="false">错误 <span data-log-count="error">0</span></button>
+              </div>
+            </div>
+            <div class="log-terminal-wrap">
+              <div class="log-scroller" id="logScroller" tabindex="0" aria-label="运行日志列表">
+                <div id="logLines" class="log-lines"></div>
+              </div>
+              <div id="logEmpty" class="log-empty" hidden>
+                <div class="log-empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="32" height="28" rx="7"/><path d="M16 20l5 4-5 4M25 28h7"/></svg>
+                </div>
+                <h3 id="logEmptyTitle">暂无运行日志</h3>
+                <p id="logEmptyText">开始后台学习后，这里会实时记录每一步动态。</p>
+              </div>
+              <button id="logFollow" class="log-follow" type="button" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+                <span>回到底部</span>
+              </button>
+            </div>
+            <div class="log-statusbar">
+              <div class="log-status-left"><span>记录</span><i aria-hidden="true"></i><span id="logCountLabel">共 0 条</span></div>
+              <div class="log-status-right"><span class="log-auto-dot" id="logAutoDot" aria-hidden="true"></span><span id="logAutoLabel">实时跟随中</span></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- 未登录引导 -->
+    <div id="loginOverlay" class="login-overlay" hidden>
+      <div class="login-backdrop" aria-hidden="true">
+        <span class="login-blob blob-a"></span>
+        <span class="login-blob blob-b"></span>
+        <span class="login-blob blob-c"></span>
+        <span class="login-grid"></span>
+      </div>
+      <div class="login-card" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <section class="login-panel">
+          <div class="login-brand">
+            <div class="brand-logo brand-logo-sm" aria-hidden="true">
+              <svg viewBox="0 0 40 40" fill="none">
+                <path d="M7.5 11.5c4.2-.2 7.8 1 12.5 4.1 4.7-3.1 8.3-4.3 12.5-4.1v16.4c-4.2-.2-7.8 1-12.5 4.1-4.7-3.1-8.3-4.3-12.5-4.1V11.5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M20 15.6v16.4" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16.2 20.2l6.3 3.7-6.3 3.7v-7.4Z" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="login-brand-text">
+              <strong>砺儒云学习助手</strong>
+              <span>LiRu Watcher · 2.0.0</span>
+            </div>
+          </div>
+
+          <div class="login-hero">
+            <span class="login-kicker">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8v5.4c0 4.3-2.8 7.7-7 9.3-4.2-1.6-7-5-7-9.3V5.8L12 3Z"/><path d="M9 12l2.1 2.1 4-4.2"/></svg>
+              本机加密 · 安全连接
+            </span>
+            <h1 id="loginTitle">连接你的<br>砺儒云课堂</h1>
+            <p class="login-desc">首次使用，请在应用打开的 Chrome 窗口中登录一次。登录成功后会自动读取会话、加密保存在本机并刷新课程。</p>
+          </div>
+
+          <ol class="login-steps" id="loginSteps" aria-label="登录步骤">
+            <li class="login-step" data-step="1">
+              <span class="step-marker"><span class="step-num">1</span><svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span>
+              <div class="step-copy"><strong>打开 Chrome 登录窗口</strong><span>由应用唤起浏览器，无需手动寻找网址</span></div>
+            </li>
+            <li class="login-step" data-step="2">
+              <span class="step-marker"><span class="step-num">2</span><svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span>
+              <div class="step-copy"><strong>完成统一身份认证</strong><span>在浏览器中正常登录你的学校账号</span></div>
+            </li>
+            <li class="login-step" data-step="3">
+              <span class="step-marker"><span class="step-num">3</span><svg class="step-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4L18 8"/></svg></span>
+              <div class="step-copy"><strong>自动读取会话</strong><span>加密保存到本机，并刷新你的课程</span></div>
+            </li>
+          </ol>
+
+          <div class="login-trust">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5M12 14.5v2.2"/></svg>
+            <span>会话仅用于同步你的砺儒云课程，不会写入日志或明文保存</span>
+          </div>
+        </section>
+
+        <section class="login-action-panel">
+          <div class="login-visual" aria-hidden="true">
+            <span class="visual-orbit orbit-1"></span>
+            <span class="visual-orbit orbit-2"></span>
+            <span class="visual-orbit orbit-3"></span>
+            <span class="visual-grid-dots"></span>
+            <div class="visual-core">
+              <svg viewBox="0 0 40 40" fill="none">
+                <path d="M7.5 11.5c4.2-.2 7.8 1 12.5 4.1 4.7-3.1 8.3-4.3 12.5-4.1v16.4c-4.2-.2-7.8 1-12.5 4.1-4.7-3.1-8.3-4.3-12.5-4.1V11.5Z" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M20 15.6v16.4" stroke="rgba(255,255,255,.65)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M16.2 20.2l6.3 3.7-6.3 3.7v-7.4Z" fill="#fff"/>
+              </svg>
+            </div>
+            <div class="visual-chip chip-1">
+              <span class="chip-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="3"/><path d="M9.2 9.4l5 2.6-5 2.6V9.4Z" fill="currentColor" stroke="none"/></svg></span>
+              <span class="chip-copy"><strong>课程自动同步</strong><small>课程 · 视频 · 进度</small></span>
+            </div>
+            <div class="visual-chip chip-2">
+              <span class="chip-icon chip-icon-warm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="3"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></svg></span>
+              <span class="chip-copy"><strong>会话本机加密</strong><small>只保存在这台电脑</small></span>
+            </div>
+            <span class="visual-spark spark-a"></span>
+            <span class="visual-spark spark-b"></span>
+            <span class="visual-dot dot-a"></span>
+            <span class="visual-dot dot-b"></span>
+          </div>
+
+          <div id="loginExpiredNotice" class="login-expired" role="alert" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>
+            <span>登录会话已过期，请重新登录以继续同步课程。</span>
+          </div>
+
+          <div class="login-actions">
+            <button id="loginOpenBtn" class="btn btn-primary btn-login" type="button">
+              <span class="btn-spinner" id="loginOpenSpinner" hidden aria-hidden="true"></span>
+              <svg class="login-open-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="3.5"/><path d="M3 9h18"/><circle cx="6.5" cy="6.8" r=".7" fill="currentColor" stroke="none"/><circle cx="9.2" cy="6.8" r=".7" fill="currentColor" stroke="none"/><path d="M10.2 12.4l4.6 2.3-4.6 2.3v-4.6Z" fill="currentColor" stroke="none"/></svg>
+              <span id="loginOpenLabel">打开 Chrome 登录</span>
+            </button>
+            <div id="loginMessageRow" class="login-message-row" role="status" aria-live="polite" hidden>
+              <span class="mini-spinner" id="loginMessageSpinner" aria-hidden="true"></span>
+              <svg class="message-error-icon" id="loginMessageErrorIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16.2v.2"/></svg>
+              <span id="loginMessage"></span>
+            </div>
+            <p id="loginHelper" class="login-helper">登录窗口仅用于完成学校统一身份认证，完成后回到这里即可。</p>
+            <button id="importCookieBtn" class="btn btn-outline btn-import" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4.5a2.2 2.2 0 1 1 3 2.3l-7.6 7.6-3.5.7.7-3.5 7.4-7.1Z"/><path d="M5 19.5h14"/></svg>
+              <span>手动导入会话</span>
+            </button>
+          </div>
+
+          <div class="login-footnote">
+            <span class="footnote-lock" aria-hidden="true"></span>
+            Windows 本机加密存储 · 仅限当前系统账户读取
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- 手动导入会话弹窗 -->
+    <div id="importModal" class="modal-layer" hidden>
+      <div class="modal-backdrop" data-modal-close="import"></div>
+      <div class="modal-card import-modal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
+        <div class="modal-head">
+          <div class="modal-title-wrap">
+            <span class="modal-icon modal-icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5a2.2 2.2 0 1 1 3 2.3l-7.6 7.6-3.5.7.7-3.5 7.4-7.1Z"/><path d="M5 19.5h14"/></svg>
+            </span>
+            <div><h2 id="importTitle">手动导入会话</h2><p>如果 Chrome 登录窗口没有自动完成，可以这样手动连接。</p></div>
+          </div>
+          <button class="modal-close" id="importCloseBtn" type="button" aria-label="关闭">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>
+          </button>
+        </div>
+
+        <div class="import-steps">
+          <div class="import-step"><span class="import-step-num">1</span><div><strong>打开砺儒云课堂页面</strong><p>使用 Chrome 登录并进入任意课程页面，然后按 <kbd>F12</kbd>，切换到 <span class="inline-tab">Console</span> 面板。</p></div></div>
+          <div class="import-step"><span class="import-step-num">2</span><div><strong>复制当前会话</strong><p>在 Console 中输入以下命令并回车，会话内容会复制到剪贴板：</p><div class="code-snippet"><code>copy(document.cookie)</code><button class="code-copy" id="copySnippetBtn" type="button" title="复制命令">复制</button></div></div></div>
+          <div class="import-step"><span class="import-step-num">3</span><div><strong>粘贴并导入</strong><p>将剪贴板中的内容粘贴到下方输入框，再点击「导入会话」。</p></div></div>
+        </div>
+
+        <label class="sr-only" for="cookieInput">会话内容</label>
+        <textarea id="cookieInput" class="cookie-input" rows="4" placeholder="粘贴从 Chrome Console 复制的会话内容…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+
+        <div id="importBanner" class="import-banner" role="status" aria-live="polite" hidden>
+          <svg class="import-banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5M12 16.2v.2"/></svg>
+          <span id="importMessage"></span>
+        </div>
+
+        <div class="import-note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 2.8v5.4c0 4.3-2.8 7.7-7 9.3-4.2-1.6-7-5-7-9.3V5.8L12 3Z"/><path d="M9 12l2.1 2.1 4-4.2"/></svg>
+          <span>会话内容只在本机加密保存，不会出现在运行日志中，也不会发送给其他服务。</span>
+        </div>
+
+        <div class="modal-actions">
+          <button id="importCancelBtn" class="btn btn-ghost" type="button">取消</button>
+          <button id="importSubmitBtn" class="btn btn-primary btn-submit" type="button">
+            <span class="btn-spinner" id="importSpinner" hidden aria-hidden="true"></span>
+            <span id="importSubmitLabel">导入会话</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自定义确认弹窗 -->
+    <div id="confirmModal" class="modal-layer" hidden>
+      <div class="modal-backdrop" data-modal-close="confirm"></div>
+      <div class="modal-card confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+        <span class="confirm-icon" id="confirmIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.8v5.4c0 4.3-2.8 7.7-7 9.3-4.2-1.6-7-5-7-9.3V5.8L12 3Z"/><path d="M9 12l2.1 2.1 4-4.2"/></svg>
+        </span>
+        <h2 id="confirmTitle">确认操作</h2>
+        <p id="confirmMessage">确定要继续吗？</p>
+        <div class="modal-actions confirm-actions">
+          <button id="confirmCancelBtn" class="btn btn-ghost" type="button">取消</button>
+          <button id="confirmOkBtn" class="btn btn-primary" type="button">
+            <span class="btn-spinner" id="confirmSpinner" hidden aria-hidden="true"></span>
+            <span id="confirmOkLabel">确认</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <script src="bridge.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

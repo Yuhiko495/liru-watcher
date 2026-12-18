@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+
+# Local account data & secrets (never commit)
+session.dpapi
+session.dpapi.tmp
+*.cookie
+cookie.txt
+manifest.json
+state.json
+watcher.log
+app.log
+catalog.json
+duration_cache.json
+chrome-profile/
+chrome_login.json
+webview/
+data/
+
+# Build output
+build/
+dist/
+release/
+*.spec.bak
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Scratch screenshots
+*.tmp

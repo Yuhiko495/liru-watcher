@@ -1,0 +1,4 @@
+# Runtime dependencies for 砺儒云学习助手 (Windows 10/11, Python 3.10+)
+pywebview==6.2.1
+pywin32>=306
+websocket-client>=1.8
