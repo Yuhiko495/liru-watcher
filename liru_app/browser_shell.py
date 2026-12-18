@@ -157,8 +157,8 @@ def run_browser_ui(data_dir: Path, *, debug: bool = False) -> int:
     try:
         # Open in the user's existing Chrome via the Windows URL association.
         # The loopback server + token bridge makes this a self-contained GUI.
-        webbrowser.open(url)
-        controller._log("info", "已请求系统在 Chrome 中打开学习面板。")
+        opener = subprocess.Popen(["cmd.exe", "/c", "start", "", url], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        controller._log("info", f"已请求系统在 Chrome 中打开学习面板（launcher={opener.pid}）。")
         launched = time.time()
         while True:
             time.sleep(0.5)
