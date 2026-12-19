@@ -139,10 +139,18 @@ class MoodleClient:
             raise ApiError("砺儒云会话信息格式异常。") from exc
         user_id = int(cfg.get("userId") or 0)
         sesskey = str(cfg.get("sesskey") or "")
-        if not user_id or not sesskey or cfg.get("admin") == "admin" and "guest" in str(cfg.get("homeurl", "")):
+        # Moodle's built-in guest account has userId=1 and still exposes a
+        # sesskey.  Its page keeps the guest notice (class="logininfo").
+        # A stale Chrome cookie therefore looks authenticated unless guest
+        # sessions are rejected explicitly; accepting one makes the login
+        # worker close the helper window and breaks the following refresh.
+        guest_notice = re.search(
+            r'class=["\'][^"\']*\blogininfo\b[^"\']*["\'][^>]*>\s*[^<]*(?:访客|guest)',
+            html,
+            re.I,
+        )
+        if not user_id or not sesskey or user_id <= 1 or guest_notice:
             raise AuthError("当前不是有效的登录会话。")
-        # A logged-in session has userId > 0. `admin: admin` is a normal config
-        # value here, not a sign of privilege, so userId is the reliable check.
         self.user_id = user_id
         self.sesskey = sesskey
         return self
